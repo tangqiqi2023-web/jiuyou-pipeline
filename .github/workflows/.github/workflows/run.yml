@@ -1,0 +1,28 @@
+```yaml
+name: Jiuyou Odds Pipeline
+
+on:
+  schedule:
+    - cron: '*/30 0-15 * * *'
+  workflow_dispatch:
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install
+        run: |
+          pip install playwright requests python-dotenv meeps
+          playwright install --with-deps chromium
+      - name: Fetch Post-Game Data (meeps)
+        run: python meeps_fetcher.py
+      - name: Run
+        env:
+          JIUYOU_USER: ${{ secrets.JIUYOU_USER }}
+          JIUYOU_PASS: ${{ secrets.JIUYOU_PASS }}
+        run: python predict.py
+```
